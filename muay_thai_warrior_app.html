@@ -1,0 +1,1179 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F5F0E8">
+<title>Nak Muay</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Sarabun:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #F5F0E8;
+  --cream2: #EDE7D8;
+  --cream3: #E2D9C6;
+  --gold: #C49A3C;
+  --gold-light: #E8C46A;
+  --gold-pale: rgba(196,154,60,0.1);
+  --red: #8B1A1A;
+  --red-light: #B22222;
+  --red-pale: rgba(139,26,26,0.08);
+  --ink: #1A1208;
+  --ink2: #3D3020;
+  --muted: #8A7D65;
+  --border: rgba(139,26,26,0.12);
+  --border2: rgba(196,154,60,0.2);
+  --font-display: 'Playfair Display', serif;
+  --font-body: 'Sarabun', sans-serif;
+  --shadow: 0 2px 20px rgba(26,18,8,0.08);
+  --radius: 14px;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 15px;
+  min-height: 100vh;
+  overflow-x: hidden;
+  padding-bottom: 80px;
+}
+
+/* Thai pattern border top */
+body::before {
+  content: '';
+  display: block;
+  height: 4px;
+  background: repeating-linear-gradient(90deg, var(--red) 0px, var(--red) 8px, var(--gold) 8px, var(--gold) 16px, var(--red) 16px);
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 200;
+}
+
+/* HEADER */
+.header {
+  background: var(--cream);
+  border-bottom: 1px solid var(--border);
+  padding: 20px 20px 0;
+  position: sticky;
+  top: 4px;
+  z-index: 100;
+}
+.header-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 16px;
+}
+.logo-wrap { display: flex; flex-direction: column; }
+.logo-thai {
+  font-size: 11px;
+  color: var(--gold);
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  margin-bottom: 2px;
+}
+.logo {
+  font-family: var(--font-display);
+  font-size: 26px;
+  color: var(--ink);
+  line-height: 1;
+}
+.logo span { color: var(--red); }
+.streak-badge {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  background: var(--gold-pale);
+  border: 1px solid var(--border2);
+  border-radius: 10px;
+  padding: 6px 12px;
+}
+.streak-num {
+  font-family: var(--font-display);
+  font-size: 22px;
+  color: var(--gold);
+  line-height: 1;
+}
+.streak-label { font-size: 10px; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; }
+
+/* NAV */
+.nav {
+  display: flex;
+  gap: 0;
+  border-bottom: none;
+}
+.nav-tab {
+  flex: 1;
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 10px 4px;
+  cursor: pointer;
+  transition: all 0.2s;
+  text-align: center;
+  letter-spacing: 0.02em;
+}
+.nav-tab.active {
+  color: var(--red);
+  border-bottom-color: var(--red);
+  font-weight: 600;
+}
+
+/* VIEWS */
+.view { display: none; padding: 20px 20px 10px; animation: fadeIn 0.2s ease; }
+.view.active { display: block; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+/* PAGE TITLE */
+.page-title {
+  font-family: var(--font-display);
+  font-size: 28px;
+  color: var(--ink);
+  margin-bottom: 2px;
+}
+.page-sub { font-size: 13px; color: var(--muted); margin-bottom: 20px; }
+
+/* ======== PLAN VIEW ======== */
+.week-strip {
+  display: flex;
+  gap: 6px;
+  margin-bottom: 20px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+}
+.week-strip::-webkit-scrollbar { display: none; }
+.week-dot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 38px;
+}
+.week-dot-circle {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: white;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+  position: relative;
+}
+.week-dot-circle.trained {
+  background: var(--red);
+  border-color: var(--red);
+  color: white;
+}
+.week-dot-circle.trained::after {
+  content: '✓';
+  font-size: 14px;
+}
+.week-dot-circle.today {
+  border-color: var(--gold);
+  color: var(--gold);
+  font-weight: 700;
+}
+.week-dot-label { font-size: 10px; color: var(--muted); letter-spacing: 0.04em; }
+
+.day-cards { display: flex; flex-direction: column; gap: 10px; }
+
+.day-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  overflow: hidden;
+  box-shadow: var(--shadow);
+  transition: box-shadow 0.2s;
+}
+.day-card-header {
+  padding: 14px 16px;
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  user-select: none;
+}
+.day-card-header:active { background: var(--cream2); }
+.day-left {}
+.day-meta { font-size: 11px; color: var(--muted); letter-spacing: 0.06em; text-transform: uppercase; margin-bottom: 3px; }
+.day-name { font-family: var(--font-display); font-size: 20px; color: var(--ink); margin-bottom: 6px; }
+.day-tags { display: flex; gap: 5px; flex-wrap: wrap; }
+.tag { font-size: 10px; font-weight: 600; padding: 2px 8px; border-radius: 20px; text-transform: uppercase; letter-spacing: 0.05em; }
+.tag-knee { background: rgba(139,26,26,0.08); color: var(--red); }
+.tag-kick { background: rgba(196,154,60,0.12); color: var(--gold); }
+.tag-cond { background: rgba(26,18,8,0.06); color: var(--ink2); }
+.tag-flex { background: rgba(60,120,80,0.1); color: #2D6B45; }
+.tag-shadow { background: rgba(50,80,160,0.08); color: #2B4EA8; }
+.day-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.day-duration { font-size: 12px; color: var(--muted); white-space: nowrap; }
+.chevron { font-size: 16px; color: var(--muted); transition: transform 0.2s; }
+.day-card.open .chevron { transform: rotate(180deg); }
+
+.day-detail {
+  display: none;
+  border-top: 1px solid var(--border);
+  padding: 16px;
+}
+.day-card.open .day-detail { display: block; }
+
+.drill-block { margin-bottom: 14px; }
+.drill-block:last-child { margin-bottom: 0; }
+.drill-block-title {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+  padding-bottom: 5px;
+  border-bottom: 1px solid var(--border2);
+}
+.drill-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 0;
+  border-bottom: 1px solid rgba(26,18,8,0.05);
+  font-size: 14px;
+}
+.drill-item:last-child { border-bottom: none; }
+.drill-time { font-size: 12px; color: var(--muted); }
+
+.start-session-btn {
+  width: 100%;
+  margin-top: 14px;
+  background: var(--red);
+  color: white;
+  border: none;
+  border-radius: 10px;
+  padding: 13px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.04em;
+  transition: background 0.2s;
+}
+.start-session-btn:active { background: var(--red-light); }
+
+/* ======== TIMER VIEW ======== */
+.timer-wrap { text-align: center; }
+.timer-config { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 16px; margin-bottom: 20px; box-shadow: var(--shadow); }
+.config-row { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid rgba(26,18,8,0.05); }
+.config-row:last-child { border-bottom: none; }
+.config-label { font-size: 14px; color: var(--ink2); }
+.config-controls { display: flex; align-items: center; gap: 12px; }
+.config-btn { width: 30px; height: 30px; border-radius: 50%; border: 1.5px solid var(--border); background: var(--cream); color: var(--ink); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; font-weight: 300; }
+.config-val { font-family: var(--font-display); font-size: 18px; color: var(--ink); min-width: 32px; text-align: center; }
+
+.timer-display {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 30px 20px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.timer-display::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: var(--gold);
+  transform-origin: left;
+  transition: transform 1s linear;
+}
+.timer-phase {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--gold);
+  margin-bottom: 8px;
+}
+.timer-phase.rest-phase { color: var(--muted); }
+.timer-clock {
+  font-family: var(--font-display);
+  font-size: 72px;
+  color: var(--ink);
+  line-height: 1;
+  margin-bottom: 8px;
+  letter-spacing: -2px;
+}
+.timer-clock.rest-time { color: var(--muted); }
+.timer-info { font-size: 13px; color: var(--muted); }
+
+.timer-btns { display: flex; gap: 10px; margin-bottom: 16px; }
+.timer-btn {
+  flex: 1;
+  padding: 14px;
+  border-radius: 10px;
+  border: none;
+  font-family: var(--font-body);
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-primary { background: var(--red); color: white; }
+.btn-primary:active { background: var(--red-light); }
+.btn-secondary { background: var(--cream2); color: var(--ink2); border: 1px solid var(--border); }
+.btn-secondary:active { background: var(--cream3); }
+
+.mark-trained-btn {
+  width: 100%;
+  padding: 13px;
+  border-radius: 10px;
+  background: var(--gold-pale);
+  border: 1.5px solid var(--border2);
+  color: var(--gold);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  letter-spacing: 0.03em;
+}
+.mark-trained-btn.marked { background: var(--gold); color: white; border-color: var(--gold); }
+
+/* ======== COMBO VIEW ======== */
+.combo-header {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+  position: relative;
+  overflow: hidden;
+}
+.combo-header::after {
+  content: '';
+  position: absolute;
+  right: -20px; top: -20px;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  border: 20px solid var(--red-pale);
+}
+.combo-label { font-size: 10px; font-weight: 700; color: var(--red); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 5px; }
+.combo-title { font-family: var(--font-display); font-size: 20px; line-height: 1.2; color: var(--ink); margin-bottom: 8px; }
+.combo-flow {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  flex-wrap: wrap;
+  margin-top: 10px;
+}
+.combo-step-pill {
+  background: var(--cream2);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ink2);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.combo-step-pill.active { background: var(--red); color: white; border-color: var(--red); }
+.combo-arrow { color: var(--muted); font-size: 12px; }
+
+.strike-detail {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+  box-shadow: var(--shadow);
+  margin-bottom: 12px;
+  min-height: 180px;
+  transition: all 0.2s;
+}
+.strike-num-label { font-size: 10px; font-weight: 700; color: var(--gold); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 4px; }
+.strike-name-big { font-family: var(--font-display); font-size: 28px; color: var(--ink); margin-bottom: 6px; }
+.strike-target-pill {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 20px;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+.target-head { background: var(--red-pale); color: var(--red); }
+.target-body { background: var(--gold-pale); color: var(--gold); }
+.target-clinch { background: rgba(50,80,160,0.08); color: #2B4EA8; }
+.target-reset { background: rgba(60,120,80,0.1); color: #2D6B45; }
+.strike-tip-text { font-size: 14px; color: var(--ink2); line-height: 1.7; }
+.strike-key {
+  margin-top: 12px;
+  padding: 10px 12px;
+  background: var(--cream);
+  border-left: 2px solid var(--gold);
+  border-radius: 0 8px 8px 0;
+  font-size: 13px;
+  color: var(--ink2);
+}
+.strike-key strong { color: var(--red); }
+
+.nav-strikes { display: flex; gap: 8px; }
+.nav-strike-btn {
+  flex: 1;
+  padding: 11px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--cream2);
+  color: var(--ink2);
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.nav-strike-btn:active { background: var(--cream3); }
+
+/* ======== NOTES VIEW ======== */
+.notes-list { display: flex; flex-direction: column; gap: 10px; margin-bottom: 16px; }
+.note-card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  box-shadow: var(--shadow);
+  position: relative;
+}
+.note-card-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 6px; }
+.note-category {
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+.note-del-btn { background: none; border: none; color: var(--muted); font-size: 16px; cursor: pointer; padding: 0 0 0 8px; }
+.note-text { font-size: 14px; color: var(--ink2); line-height: 1.6; }
+.note-date { font-size: 11px; color: var(--muted); margin-top: 6px; }
+
+.add-note-box {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 16px;
+  box-shadow: var(--shadow);
+}
+.add-note-title { font-family: var(--font-display); font-size: 18px; margin-bottom: 12px; }
+.note-cat-select {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  margin-bottom: 10px;
+  appearance: none;
+}
+.note-textarea {
+  width: 100%;
+  padding: 10px 12px;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  background: var(--cream);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 14px;
+  resize: none;
+  height: 90px;
+  margin-bottom: 10px;
+}
+.note-textarea:focus, .note-cat-select:focus { outline: none; border-color: var(--gold); }
+.add-note-btn {
+  width: 100%;
+  padding: 12px;
+  background: var(--red);
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-family: var(--font-body);
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* BOTTOM NAV */
+.bottom-nav {
+  position: fixed;
+  bottom: 0; left: 0; right: 0;
+  background: white;
+  border-top: 1px solid var(--border);
+  display: flex;
+  padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+  z-index: 100;
+}
+.bottom-nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 0;
+  color: var(--muted);
+  font-family: var(--font-body);
+  font-size: 10px;
+  letter-spacing: 0.04em;
+  transition: color 0.15s;
+}
+.bottom-nav-item.active { color: var(--red); }
+.bottom-nav-item svg { width: 22px; height: 22px; }
+
+/* ORNAMENT */
+.thai-ornament {
+  text-align: center;
+  font-size: 20px;
+  color: var(--gold);
+  opacity: 0.4;
+  margin: 20px 0 8px;
+  letter-spacing: 8px;
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="header-top">
+    <div class="logo-wrap">
+      <div class="logo-thai">นักมวย · Nak Muay</div>
+      <div class="logo">Your <span>Training</span></div>
+    </div>
+    <div class="streak-badge">
+      <div class="streak-num" id="streakNum">0</div>
+      <div class="streak-label">Day Streak</div>
+    </div>
+  </div>
+  <div class="nav">
+    <button class="nav-tab active" onclick="switchView('plan', this)">Plan</button>
+    <button class="nav-tab" onclick="switchView('timer', this)">Timer</button>
+    <button class="nav-tab" onclick="switchView('combo', this)">Combo</button>
+    <button class="nav-tab" onclick="switchView('notes', this)">Notes</button>
+  </div>
+</div>
+
+<!-- PLAN VIEW -->
+<div class="view active" id="view-plan">
+  <div class="page-title">Weekly Plan</div>
+  <div class="page-sub">Tap a day to see your session</div>
+
+  <div class="week-strip" id="weekStrip"></div>
+
+  <div class="day-cards">
+
+    <div class="day-card" id="daycard-0">
+      <div class="day-card-header" onclick="toggleDay('daycard-0')">
+        <div class="day-left">
+          <div class="day-meta">Day 1 · Monday</div>
+          <div class="day-name">Footwork & Knees</div>
+          <div class="day-tags"><span class="tag tag-knee">Knees</span><span class="tag tag-shadow">Shadow</span></div>
+        </div>
+        <div class="day-right">
+          <div class="day-duration">45–55 min</div>
+          <div class="chevron">⌄</div>
+        </div>
+      </div>
+      <div class="day-detail">
+        <div class="drill-block">
+          <div class="drill-block-title">Warm-up</div>
+          <div class="drill-item"><span>Rope skipping</span><span class="drill-time">5 min</span></div>
+          <div class="drill-item"><span>Hip circles & leg swings</span><span class="drill-time">3 min</span></div>
+          <div class="drill-item"><span>Shadow — stance & movement</span><span class="drill-time">2 min</span></div>
+        </div>
+        <div class="drill-block">
+          <div class="drill-block-title">Technique — Knees</div>
+          <div class="drill-item"><span>Teep (front push kick) — 3×20</span><span class="drill-time">3 min</span></div>
+          <div class="drill-item"><span>Rear straight knee — 3×20</span><span class="drill-time">4 min</span></div>
+          <div class="drill-item"><span>Diagonal knee (angle entry)</span><span class="drill-time">4 min</span></div>
+          <div class="drill-item"><span>Knee in clinch simulation</span><span class="drill-time">5 min</span></div>
+        </div>
+        <div class="drill-block">
+          <div class="drill-block-title">Shadow Boxing</div>
+          <div class="drill-item"><span>Footwork + teep combos</span><span class="drill-time">3 min</span></div>
+          <div class="drill-item"><span>Pressure walk + knee</span><span class="drill-time">3 min</span></div>
+          <div class="drill-item"><span>Free shadow — flow</span><span class="drill-time">3 min</span></div>
+        </div>
+        <div class="drill-block">
+          <div class="drill-block-title">Cool-down</div>
+          <div class="drill-item"><span>Hip flexor stretch</span><span class="drill-time">2 min</span></div>
+          <div class="drill-item"><span>Butterfly + groin stretch</span><span class="drill-time">3 min</span></div>
+        </div>
+        <button class="start-session-btn" onclick="switchView('timer', document.querySelectorAll('.nav-tab')[1]); event.stopPropagation()">▶ Start Session Timer</button>
+      </div>
+    </div>
+
+    <div class="day-card" id="daycard-1">
+      <div class="day-card-header" onclick="toggleDay('daycard-1')">
+        <div class="day-left">
+          <div class="day-meta">Day 2 · Wednesday</div>
+          <div class="day-name">High Kicks & Flexibility</div>
+          <div class="day-tags"><span class="tag tag-kick">High Kicks</span><span class="tag tag-flex">Flexibility</span></div>
+        </div>
+        <div class="day-right">
+          <div class="day-duration">50–60 min</div>
+          <div class="chevron">⌄</div>
+        </div>
+      </div>
+      <div class="day-detail">
+        <div class="drill-block">
+          <div class="drill-block-title">Warm-up</div>
+          <div class="drill-item"><span>Rope skipping</span><span class="drill-time">5 min</span></div>
+          <div class="drill-item"><span>Dynamic leg swings front/side</span><span class="drill-time">3 min</span></div>
+          <div class="drill-item"><span>Hip openers on floor</span><span class="drill-time">3 min</span></div>
+        </div>
+        <div class="drill-block">
+          <div class="drill-block-title">Technique — High Kicks</div>
+          <div class="drill-item"><span>Roundhouse hip height — slow reps</span><span class="drill-time">4 min</span></div>
+          <div class="drill-item"><span>Question mark kick — breakdown</span><span class="drill-time">6 min</span></div>
+          <div class="drill-item"><span>Spinning back kick — slow motion</span><span class="drill-time">5 min</span></div>
+          <div class="drill-item"><span>Kick + rechamber drill</span><span class="drill-time">4 min</span></div>
+        </div>
+        <div class="drill-block">
+          <div class="drill-block-title">Flexibility Work</div>
+          <div class="drill-item"><span>Standing high kick swings</span><span class="drill-time">3 min</span></div>
+          <div class="drill-item"><span>Seated hamstring stretch</span><span class="drill-time">3 min</span></div>
+          <div class="drill-item"><span>Pigeon pose (hip opener)</span><span class="drill-time">3 min</span></div>
+        </div>
+        <div class="drill-block">
+          <div class="drill-block-title">Shadow</div>
+          <div class="drill-item"><span>Jab-cross + question mark kick</span><span class="drill-time">4 min</span></div>
+        </div>
+        <button class="start-session-btn" onclick="switchView('timer', document.querySelectorAll('.nav-tab')[1]); event.stopPropagation()">▶ Start Session Timer</button>
+      </div>
+    </div>
+
+    <div class="day-card" id="daycard-2">
+      <div class="day-card-header" onclick="toggleDay('daycard-2')">
+        <div class="day-left">
+          <div class="day-meta">Day 3 · Friday</div>
+          <div class="day-name">Conditioning & Combos</div>
+          <div class="day-tags"><span class="tag tag-cond">Conditioning</span><span class="tag tag-shadow">Combos</span></div>
+        </div>
+        <div class="day-right">
+          <div class="day-duration">45–55 min</div>
+          <div class="chevron">⌄</div>
+        </div>
+      </div>
+      <div class="day-detail">
+        <div class="drill-block">
+          <div class="drill-block-title">Warm-up</div>
+          <div class="drill-item"><span>Rope skipping — intervals</span><span class="drill-time">5 min</span></div>
+          <div class="drill-item"><span>Shadowboxing warm-up</span><span class="drill-time">3 min</span></div>
+        </div>
+        <div class="drill-block">
+          <div class="drill-block-title">Conditioning Rounds</div>
+          <div class="drill-item"><span>3-min shadow round ×3 (30s rest)</span><span class="drill-time">11 min</span></div>
+          <div class="drill-item"><span>Knee tabata (20s on/10s off ×8)</span><span class="drill-time">4 min</span></div>
+          <div class="drill-item"><span>Burpees + teep combo ×3 sets</span><span class="drill-time">5 min</span></div>
+        </div>
+        <div class="drill-block">
+          <div class="drill-block-title">Combo Drilling</div>
+          <div class="drill-item"><span>Jab-cross-knee</span><span class="drill-time">3 min</span></div>
+          <div class="drill-item"><span>Teep-roundhouse-knee</span><span class="drill-time">3 min</span></div>
+          <div class="drill-item"><span>Question mark kick into combo</span><span class="drill-time">4 min</span></div>
+        </div>
+        <div class="drill-block">
+          <div class="drill-block-title">Cool-down</div>
+          <div class="drill-item"><span>Full body stretch</span><span class="drill-time">5 min</span></div>
+        </div>
+        <button class="start-session-btn" onclick="switchView('timer', document.querySelectorAll('.nav-tab')[1]); event.stopPropagation()">▶ Start Session Timer</button>
+      </div>
+    </div>
+
+    <div class="day-card" id="daycard-3">
+      <div class="day-card-header" onclick="toggleDay('daycard-3')">
+        <div class="day-left">
+          <div class="day-meta">Day 4 · Saturday</div>
+          <div class="day-name">Flow & Review</div>
+          <div class="day-tags"><span class="tag tag-shadow">Shadow</span><span class="tag tag-flex">Flexibility</span></div>
+        </div>
+        <div class="day-right">
+          <div class="day-duration">40–50 min</div>
+          <div class="chevron">⌄</div>
+        </div>
+      </div>
+      <div class="day-detail">
+        <div class="drill-block">
+          <div class="drill-block-title">Warm-up</div>
+          <div class="drill-item"><span>Light rope skipping</span><span class="drill-time">5 min</span></div>
+          <div class="drill-item"><span>Joint mobility full body</span><span class="drill-time">3 min</span></div>
+        </div>
+        <div class="drill-block">
+          <div class="drill-block-title">Technique Review</div>
+          <div class="drill-item"><span>Pick 1 kick — slow perfect reps</span><span class="drill-time">5 min</span></div>
+          <div class="drill-item"><span>Knee technique refinement</span><span class="drill-time">5 min</span></div>
+          <div class="drill-item"><span>Footwork patterns</span><span class="drill-time">4 min</span></div>
+        </div>
+        <div class="drill-block">
+          <div class="drill-block-title">Long Shadow Session</div>
+          <div class="drill-item"><span>Free flow — no rules</span><span class="drill-time">10 min</span></div>
+        </div>
+        <div class="drill-block">
+          <div class="drill-block-title">Flexibility (Extended)</div>
+          <div class="drill-item"><span>Hip flexors</span><span class="drill-time">3 min</span></div>
+          <div class="drill-item"><span>Hamstrings + groin</span><span class="drill-time">4 min</span></div>
+          <div class="drill-item"><span>Pigeon + splits progression</span><span class="drill-time">5 min</span></div>
+        </div>
+        <button class="start-session-btn" onclick="switchView('timer', document.querySelectorAll('.nav-tab')[1]); event.stopPropagation()">▶ Start Session Timer</button>
+      </div>
+    </div>
+
+  </div>
+  <div class="thai-ornament">◆ ◇ ◆</div>
+</div>
+
+<!-- TIMER VIEW -->
+<div class="view" id="view-timer">
+  <div class="page-title">Session Timer</div>
+  <div class="page-sub">Configure your rounds then fight</div>
+
+  <div class="timer-config">
+    <div class="config-row">
+      <span class="config-label">Round duration</span>
+      <div class="config-controls">
+        <button class="config-btn" onclick="adjustConfig('roundMins', -1)">−</button>
+        <span class="config-val" id="cfg-roundMins">3</span>
+        <button class="config-btn" onclick="adjustConfig('roundMins', 1)">+</button>
+      </div>
+    </div>
+    <div class="config-row">
+      <span class="config-label">Rest duration</span>
+      <div class="config-controls">
+        <button class="config-btn" onclick="adjustConfig('restMins', -0.5)">−</button>
+        <span class="config-val" id="cfg-restMins">1</span>
+        <button class="config-btn" onclick="adjustConfig('restMins', 0.5)">+</button>
+      </div>
+    </div>
+    <div class="config-row">
+      <span class="config-label">Total rounds</span>
+      <div class="config-controls">
+        <button class="config-btn" onclick="adjustConfig('totalRounds', -1)">−</button>
+        <span class="config-val" id="cfg-totalRounds">5</span>
+        <button class="config-btn" onclick="adjustConfig('totalRounds', 1)">+</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="timer-display" id="timerDisplay">
+    <div class="timer-phase" id="timerPhase">Ready</div>
+    <div class="timer-clock" id="timerClock">3:00</div>
+    <div class="timer-info" id="timerInfo">Round 1 of 5</div>
+  </div>
+
+  <div class="timer-btns">
+    <button class="timer-btn btn-primary" id="timerStartBtn" onclick="toggleTimer()">Start</button>
+    <button class="timer-btn btn-secondary" onclick="resetTimer()">Reset</button>
+  </div>
+
+  <button class="mark-trained-btn" id="markTrainedBtn" onclick="markTodayTrained()">
+    ✓ Mark Today as Trained
+  </button>
+  <div class="thai-ornament">◆ ◇ ◆</div>
+</div>
+
+<!-- COMBO VIEW -->
+<div class="view" id="view-combo">
+  <div class="page-title">Signature Combo</div>
+  <div class="page-sub">Tap each strike to study it</div>
+
+  <div class="combo-header">
+    <div class="combo-label">6-Strike Sequence</div>
+    <div class="combo-title">Question Mark → Jab → Cross → Right Knee → Teep → Spinning Back Kick</div>
+    <div class="combo-flow" id="comboFlow"></div>
+  </div>
+
+  <div class="strike-detail" id="strikeDetail"></div>
+
+  <div class="nav-strikes">
+    <button class="nav-strike-btn" onclick="prevStrike()">← Prev</button>
+    <button class="nav-strike-btn" onclick="nextStrike()">Next →</button>
+  </div>
+  <div class="thai-ornament">◆ ◇ ◆</div>
+</div>
+
+<!-- NOTES VIEW -->
+<div class="view" id="view-notes">
+  <div class="page-title">Technique Notes</div>
+  <div class="page-sub">Save what you're working on</div>
+
+  <div class="notes-list" id="notesList"></div>
+
+  <div class="add-note-box">
+    <div class="add-note-title">Add a Note</div>
+    <select class="note-cat-select" id="noteCat">
+      <option>Footwork</option>
+      <option>Kicks</option>
+      <option>Knees</option>
+      <option>Teep</option>
+      <option>Combo</option>
+      <option>Flexibility</option>
+      <option>General</option>
+    </select>
+    <textarea class="note-textarea" id="noteText" placeholder="e.g. Remember to rechamber the teep fast before it swings back..."></textarea>
+    <button class="add-note-btn" onclick="addNote()">Save Note</button>
+  </div>
+  <div class="thai-ornament">◆ ◇ ◆</div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div class="bottom-nav">
+  <button class="bottom-nav-item active" onclick="switchView('plan', this)" id="bnav-plan">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+    Plan
+  </button>
+  <button class="bottom-nav-item" onclick="switchView('timer', this)" id="bnav-timer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2M9 3h6"/></svg>
+    Timer
+  </button>
+  <button class="bottom-nav-item" onclick="switchView('combo', this)" id="bnav-combo">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+    Combo
+  </button>
+  <button class="bottom-nav-item" onclick="switchView('notes', this)" id="bnav-notes">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+    Notes
+  </button>
+</div>
+
+<script>
+// ========== STATE ==========
+const STORAGE_KEY = 'nakmuay_v1';
+let state = {
+  trainedDays: [],
+  notes: [],
+  config: { roundMins: 3, restMins: 1, totalRounds: 5 }
+};
+
+function loadState() {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (saved) state = { ...state, ...JSON.parse(saved) };
+  } catch(e) {}
+}
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch(e) {}
+}
+loadState();
+
+// ========== NAV ==========
+function switchView(id, tabEl) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.bottom-nav-item').forEach(t => t.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  if (tabEl) tabEl.classList.add('active');
+  const bnav = document.getElementById('bnav-' + id);
+  if (bnav) bnav.classList.add('active');
+}
+
+// ========== PLAN ==========
+function toggleDay(id) {
+  const card = document.getElementById(id);
+  const isOpen = card.classList.contains('open');
+  document.querySelectorAll('.day-card').forEach(c => c.classList.remove('open'));
+  if (!isOpen) card.classList.add('open');
+}
+
+// Week strip
+function renderWeekStrip() {
+  const days = ['M','T','W','T','F','S','S'];
+  const today = new Date().getDay();
+  const todayIdx = today === 0 ? 6 : today - 1;
+  const weekKey = getWeekKey();
+  const strip = document.getElementById('weekStrip');
+  strip.innerHTML = days.map((d, i) => {
+    const dayKey = weekKey + '-' + i;
+    const trained = state.trainedDays.includes(dayKey);
+    const isToday = i === todayIdx;
+    return `<div class="week-dot">
+      <div class="week-dot-circle ${trained ? 'trained' : ''} ${isToday && !trained ? 'today' : ''}" onclick="toggleDayTrained(${i})">${trained ? '' : d}</div>
+      <div class="week-dot-label">${['Mo','Tu','We','Th','Fr','Sa','Su'][i]}</div>
+    </div>`;
+  }).join('');
+}
+
+function getWeekKey() {
+  const d = new Date();
+  const jan1 = new Date(d.getFullYear(), 0, 1);
+  const week = Math.ceil(((d - jan1) / 86400000 + jan1.getDay() + 1) / 7);
+  return d.getFullYear() + '-W' + week;
+}
+
+function toggleDayTrained(idx) {
+  const key = getWeekKey() + '-' + idx;
+  const pos = state.trainedDays.indexOf(key);
+  if (pos === -1) state.trainedDays.push(key);
+  else state.trainedDays.splice(pos, 1);
+  saveState();
+  renderWeekStrip();
+  updateStreak();
+}
+
+function updateStreak() {
+  // Count consecutive trained days ending today
+  let streak = 0;
+  const today = new Date();
+  for (let i = 0; i < 30; i++) {
+    const d = new Date(today);
+    d.setDate(d.getDate() - i);
+    const jan1 = new Date(d.getFullYear(), 0, 1);
+    const week = Math.ceil(((d - jan1) / 86400000 + jan1.getDay() + 1) / 7);
+    const dayIdx = d.getDay() === 0 ? 6 : d.getDay() - 1;
+    const key = d.getFullYear() + '-W' + week + '-' + dayIdx;
+    if (state.trainedDays.includes(key)) streak++;
+    else break;
+  }
+  document.getElementById('streakNum').textContent = streak;
+}
+
+// ========== TIMER ==========
+let timerState = { running: false, phase: 'ready', round: 1, seconds: 0, interval: null };
+
+function getConfig() { return state.config; }
+function adjustConfig(key, delta) {
+  state.config[key] = Math.max(key === 'restMins' ? 0.5 : 1, state.config[key] + delta);
+  if (key === 'roundMins') state.config[key] = Math.min(10, state.config[key]);
+  if (key === 'restMins') state.config[key] = Math.min(5, Math.round(state.config[key] * 2) / 2);
+  if (key === 'totalRounds') state.config[key] = Math.min(15, state.config[key]);
+  const el = document.getElementById('cfg-' + key);
+  el.textContent = state.config[key] % 1 === 0 ? state.config[key] : state.config[key].toFixed(1);
+  saveState();
+  resetTimer();
+}
+
+function resetTimer() {
+  clearInterval(timerState.interval);
+  timerState = { running: false, phase: 'ready', round: 1, seconds: Math.round(state.config.roundMins * 60), interval: null };
+  document.getElementById('timerPhase').textContent = 'Ready';
+  document.getElementById('timerPhase').className = 'timer-phase';
+  document.getElementById('timerClock').textContent = formatTime(timerState.seconds);
+  document.getElementById('timerClock').className = 'timer-clock';
+  document.getElementById('timerInfo').textContent = `Round 1 of ${state.config.totalRounds}`;
+  document.getElementById('timerStartBtn').textContent = 'Start';
+  document.getElementById('timerDisplay').style.setProperty('--progress', '100%');
+}
+
+function formatTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = s % 60;
+  return m + ':' + (sec < 10 ? '0' : '') + sec;
+}
+
+function toggleTimer() {
+  if (timerState.running) {
+    clearInterval(timerState.interval);
+    timerState.running = false;
+    document.getElementById('timerStartBtn').textContent = 'Resume';
+  } else {
+    timerState.running = true;
+    document.getElementById('timerStartBtn').textContent = 'Pause';
+    if (timerState.phase === 'ready') {
+      timerState.phase = 'round';
+      timerState.seconds = Math.round(state.config.roundMins * 60);
+    }
+    timerState.interval = setInterval(tickTimer, 1000);
+  }
+}
+
+function tickTimer() {
+  timerState.seconds--;
+  const cfg = state.config;
+  const totalSecs = timerState.phase === 'round'
+    ? Math.round(cfg.roundMins * 60)
+    : Math.round(cfg.restMins * 60);
+  const progress = (timerState.seconds / totalSecs) * 100;
+
+  if (timerState.phase === 'round') {
+    document.getElementById('timerPhase').textContent = '🥊 Round ' + timerState.round;
+    document.getElementById('timerPhase').className = 'timer-phase';
+    document.getElementById('timerClock').className = 'timer-clock';
+  } else {
+    document.getElementById('timerPhase').textContent = 'Rest';
+    document.getElementById('timerPhase').className = 'timer-phase rest-phase';
+    document.getElementById('timerClock').className = 'timer-clock rest-time';
+  }
+
+  document.getElementById('timerClock').textContent = formatTime(Math.max(0, timerState.seconds));
+  document.getElementById('timerInfo').textContent = `Round ${timerState.round} of ${cfg.totalRounds}`;
+
+  if (timerState.seconds <= 0) {
+    if (timerState.phase === 'round') {
+      if (timerState.round >= cfg.totalRounds) {
+        clearInterval(timerState.interval);
+        timerState.running = false;
+        document.getElementById('timerPhase').textContent = '✓ Complete!';
+        document.getElementById('timerClock').textContent = '0:00';
+        document.getElementById('timerStartBtn').textContent = 'Start';
+        return;
+      }
+      timerState.phase = 'rest';
+      timerState.seconds = Math.round(cfg.restMins * 60);
+    } else {
+      timerState.round++;
+      timerState.phase = 'round';
+      timerState.seconds = Math.round(cfg.roundMins * 60);
+    }
+  }
+}
+
+function markTodayTrained() {
+  const today = new Date();
+  const jan1 = new Date(today.getFullYear(), 0, 1);
+  const week = Math.ceil(((today - jan1) / 86400000 + jan1.getDay() + 1) / 7);
+  const dayIdx = today.getDay() === 0 ? 6 : today.getDay() - 1;
+  const key = today.getFullYear() + '-W' + week + '-' + dayIdx;
+  if (!state.trainedDays.includes(key)) {
+    state.trainedDays.push(key);
+    saveState();
+    renderWeekStrip();
+    updateStreak();
+  }
+  const btn = document.getElementById('markTrainedBtn');
+  btn.classList.add('marked');
+  btn.textContent = '✓ Marked as Trained!';
+}
+
+// ========== COMBO ==========
+const strikes = [
+  {
+    name: 'Question Mark Kick',
+    target: 'Head', targetClass: 'target-head',
+    tip: 'Chamber looks identical to a body roundhouse — that\'s the deception. Bring the knee up as if kicking the body, then at the last moment swivel the knee upward and snap the heel toward the chin. Sell the low kick first with your eyes and shoulders.',
+    key: 'The pause at the top is what fools them. Make them flinch downward, then redirect up.'
+  },
+  {
+    name: 'Jab',
+    target: 'Head', targetClass: 'target-head',
+    tip: 'Land immediately as your kicking foot touches back down. Your opponent is still processing the question mark kick — the jab arrives before they can reset their guard. Fast and snappy, not power. This is a disruptor, not a finisher.',
+    key: 'Speed over power here. The jab exists to keep them frozen for the cross.'
+  },
+  {
+    name: 'Cross',
+    target: 'Head', targetClass: 'target-head',
+    tip: 'Rotate the hip fully through the punch. This is where you generate real power and drive them backward. The cross creates the entry angle for the knee — as you extend, you\'re already loading the rear leg for the step-in.',
+    key: 'Full hip rotation. Your weight shifts forward — use it to enter for the knee.'
+  },
+  {
+    name: 'Right Knee',
+    target: 'Body · Clinch', targetClass: 'target-clinch',
+    tip: 'Step in off the cross without pausing. Drive the rear knee sharply upward into the body or solar plexus. You can grab the back of the head/neck to pull them into it for more power. This is your Muay Khao weapon — make it count.',
+    key: 'No gap between cross and knee. The entry is one continuous motion.'
+  },
+  {
+    name: 'Teep',
+    target: 'Distance Reset', targetClass: 'target-reset',
+    tip: 'Push them away after the knee to create space for the spin. Aim at the body — don\'t overextend. Think of this as a reset button, not a power strike. High chamber, hip thrust forward, ball of foot, fast rechamber. The distance you create is the setup for the spinning back kick.',
+    key: 'Rechamber fast. The space the teep creates is exactly what the spinning back kick needs.'
+  },
+  {
+    name: 'Spinning Back Kick',
+    target: 'Body', targetClass: 'target-body',
+    tip: 'As they stumble from the teep, pivot on your lead foot. SNAP YOUR HEAD AROUND FIRST to spot the target before your body finishes the spin. Then drive the heel straight back with your hips behind it. The head snap is what separates clean spinning kicks from blind ones.',
+    key: 'Eyes find the target BEFORE the kick lands. Head snap first, always.'
+  }
+];
+
+let currentStrike = 0;
+
+function renderCombo() {
+  const flow = document.getElementById('comboFlow');
+  flow.innerHTML = strikes.map((s, i) => {
+    const parts = [];
+    if (i > 0) parts.push(`<span class="combo-arrow">→</span>`);
+    parts.push(`<span class="combo-step-pill ${i === currentStrike ? 'active' : ''}" onclick="selectStrike(${i})">${i+1}</span>`);
+    return parts.join('');
+  }).join('');
+  renderStrikeDetail();
+}
+
+function renderStrikeDetail() {
+  const s = strikes[currentStrike];
+  document.getElementById('strikeDetail').innerHTML = `
+    <div class="strike-num-label">Strike ${currentStrike + 1} of ${strikes.length}</div>
+    <div class="strike-name-big">${s.name}</div>
+    <span class="strike-target-pill ${s.targetClass}">${s.target}</span>
+    <div class="strike-tip-text">${s.tip}</div>
+    <div class="strike-key"><strong>Key:</strong> ${s.key}</div>
+  `;
+}
+
+function selectStrike(i) {
+  currentStrike = i;
+  renderCombo();
+}
+function nextStrike() { currentStrike = (currentStrike + 1) % strikes.length; renderCombo(); }
+function prevStrike() { currentStrike = (currentStrike - 1 + strikes.length) % strikes.length; renderCombo(); }
+
+// ========== NOTES ==========
+function renderNotes() {
+  const list = document.getElementById('notesList');
+  if (state.notes.length === 0) {
+    list.innerHTML = '<div style="text-align:center;color:var(--muted);padding:20px;font-size:14px;">No notes yet. Add your first one below.</div>';
+    return;
+  }
+  list.innerHTML = state.notes.slice().reverse().map((n, i) => `
+    <div class="note-card">
+      <div class="note-card-header">
+        <div class="note-category">${n.cat}</div>
+        <button class="note-del-btn" onclick="deleteNote(${state.notes.length - 1 - i})">×</button>
+      </div>
+      <div class="note-text">${n.text}</div>
+      <div class="note-date">${n.date}</div>
+    </div>
+  `).join('');
+}
+
+function addNote() {
+  const text = document.getElementById('noteText').value.trim();
+  const cat = document.getElementById('noteCat').value;
+  if (!text) return;
+  const now = new Date();
+  state.notes.push({
+    cat, text,
+    date: now.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+  });
+  saveState();
+  document.getElementById('noteText').value = '';
+  renderNotes();
+}
+
+function deleteNote(idx) {
+  state.notes.splice(idx, 1);
+  saveState();
+  renderNotes();
+}
+
+// ========== INIT ==========
+renderWeekStrip();
+updateStreak();
+renderCombo();
+renderNotes();
+resetTimer();
+</script>
+</body>
+</html>
